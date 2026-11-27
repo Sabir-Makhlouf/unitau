@@ -1,83 +1,99 @@
-# `unitau`: Unified Energy-Dependent Relaxation Time Engine for Thermoelectric Transport
+# unitau: Unified Energy-Dependent Relaxation Time Engine for Thermoelectric Transport
 
-**Author:** Dr. Sabir Makhlouf (`sabir.makhlouf@gmail.com`)  
-**License:** MIT License (Copyright © 2026 Dr. Sabir Makhlouf)
+[![PyPI version](https://img.shields.io/pypi/v/unitau.svg)](https://pypi.org/project/unitau/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24605257.svg)](https://doi.org/10.5281/zenodo.24605257)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-`unitau` replaces the ubiquitous Constant Relaxation Time Approximation ($\tau = 10^{-14}\,\text{s}$) in first-principles thermoelectric transport workflows with a rigorously SI-unit-verified, energy-, temperature-, and carrier-concentration-dependent scattering engine built directly on DFT electronic densities of states and Fourier-interpolated band velocities.
+**`unitau`** is an open-source, strictly SI-unit-verified, code-agnostic Python engine that overcomes the **Constant Relaxation Time Approximation (CRTA)** limitation in first-principles thermoelectric transport (e.g., BoltzTraP2). It computes energy-, temperature-, and carrier-concentration-dependent relaxation times $\tau(E, T, n)$ directly from standard DFT outputs (**WIEN2k**, **VASP**, **Quantum ESPRESSO**, or generic DOS tables) and integrates them into semi-classical Onsager transport integrals.
 
 ---
 
-## Key Physics & Formulation
+## Key Features
 
-`unitau` combines three dominant carrier-scattering channels via **Matthiessen's rule**:
+* **Code-Agnostic Multi-DFT Parsers:** Native support for **VASP** (`vasprun.xml`, `DOSCAR`), **WIEN2k** (`.dos1ev`, `.energy`, `.bt2`), **Quantum ESPRESSO** (`dos.dat`, `pw.x` XML), and generic CSV/JSON density-of-states inputs.
+* **Three First-Principles Scattering Channels (Matthiessen's Rule):**
 
 $$\frac{1}{\tau_{\text{total}}(E, T, n)} = \frac{1}{\tau_{\text{ADP}}(E, T)} + \frac{1}{\tau_{\text{POP}}(E, T)} + \frac{1}{\tau_{\text{IMP}}(E, T, n)}$$
 
-1. **DOS-Weighted Acoustic Deformation Potential (ADP):**
-   $$\frac{1}{\tau_{\text{ADP}}(E, T)} = \frac{2\pi k_B T E_d^2}{\hbar C_{\text{eff}}} D_{\text{spin}}(E)$$
-   Uses the actual first-principles DFT spin-resolved density of states $D_{\text{spin}}(E)$ ($\text{states}\cdot\text{J}^{-1}\cdot\text{m}^{-3}$), naturally capturing multi-valley degeneracies, band convergence, and non-parabolicity without single-parabolic-band (SPB) approximations.
-
-2. **Polar Optical Phonon (Fröhlich POP):**
-   Computes absorption and emission scattering weighted by Bose–Einstein phonon occupancies $N_{\text{LO}}$ and Fermi–Dirac final-state occupancies in either **MRTA** (exact closed-form momentum-transfer angular integral) or **SERTA**, using $\varepsilon_0$, $\varepsilon_\infty$, $m_{\text{eff}}$, and $\omega_{\text{LO}}$ (with automatic Debye fallback $\hbar\omega_{\text{LO}} \approx k_B \Theta_D$ when phonon dispersion is unavailable). Rigorously vanishes when $\varepsilon_0 = \varepsilon_\infty$.
-
-3. **Ionized Impurity Scattering (Brooks–Herring IMP):**
-   Computes screened Coulomb scattering with generalized inverse screening length $\beta^2(T, \mu) = \frac{e^2}{\varepsilon_{\text{vac}} \varepsilon_0 k_B T} \int D_{\text{total}}(E) f_0(1 - f_0)\,dE$, seamlessly bridging non-degenerate Debye–Hückel and degenerate Thomas–Fermi screening.
-
-4. **Onsager Transport Integration & BoltzTraP2 Compatibility:**
-   Injects $\Sigma(E) = v^2(E) D(E) \tau(E, T, n)$ into the exact Onsager integrals $\mathcal{K}_0, \mathcal{K}_1, \mathcal{K}_2$ to compute $\sigma(T)$, $S(T)$, $\kappa_e(T)$, $\text{PF}(T) = S^2\sigma$, and $ZT(T) = \frac{S^2\sigma T}{\kappa_e + \kappa_L}$ under both CRTA ($\tau_0 = 10^{-14}\,\text{s}$) and `unitau`. Includes a pure-Python SPKA Fourier-star interpolator, `.bt2` reader/writer, and an optional bridge to Cython `BoltzTraP2` when installed.
-
----
-
-## Supported DFT Parsers (`unitau.parsers`)
-
-| Code / Format | File Types | Output Object |
-| :--- | :--- | :--- |
-| **VASP** | `vasprun.xml`, `vasprun.xml.gz`, `DOSCAR` | `ElectronicStructure`, `DosData` |
-| **WIEN2k** | `.energy`/`.energyso` + `.struct` + `.scf`, `.dos1ev`, `.bt2` | `ElectronicStructure`, `DosData` |
-| **Quantum ESPRESSO** | QEXSD `.xml`, `dos.x` (`dos.dat`) | `ElectronicStructure`, `DosData` |
-| **Generic** | `.csv`, `.json` | `ElectronicStructure`, `DosData` |
+  1. **DOS-Weighted Acoustic Deformation Potential (ADP):** Uses the full DFT electronic density of states $D_{\text{spin}}(E)$ to capture multi-valley and non-parabolic band structures without single-parabolic-band assumptions.
+  2. **Analytical Fröhlich Polar Optical Phonon (POP):** Includes absorption/emission channels, Bose-Einstein occupancy, Pauli blocking, and an Anderson-Debye fallback ($\hbar\omega_{\text{LO}} \approx k_B\Theta_D$). Vanishes identically when $\varepsilon_0 = \varepsilon_\infty$.
+  3. **Generalized DFT-DOS Brooks-Herring Ionized Impurity (IMP):** Smoothly bridges Debye-Hückel and Thomas-Fermi screening limits directly from DFT $D_{\text{total}}(E)$.
+* **Strict Physical Verification:** Automated `pytest` suite enforcing SI dimensional consistency, asymptotic limits ($\tau_{\text{ADP}} \propto T^{-1}$, $\tau_{\text{POP}}^{-1} \equiv 0$ for non-polar crystals), and Matthiessen bounds.
 
 ---
 
 ## Installation
 
+Install the latest release directly from PyPI:
+
 ```bash
-pip install -e .
-# With pytest & spreadsheet benchmark tools:
-pip install -e ".[dev]"
+pip install unitau
 ```
+
+Or install from source for development and running the benchmark suite:
+
+```bash
+git clone https://github.com/Sabir-Makhlouf/unitau.git
+cd unitau
+pip install -e ".[dev]"
+pytest
+```
+
+---
+
+## Benchmark Performance (300-900 K)
+
+Evaluated uniformly without per-material tuning (`SERTA` kernel) across **8 canonical thermoelectric compounds** (`n-Si`, `n-3C-SiC`, `p-NbFeSb`, `n-PbTe`, `n-Bi2Te3`, `p-SnSe`, `n-SnO2`, and `p-BiCuSeO`) against curated experimental data:
+
+| Benchmark Metric | CRTA ($\tau_0 = 10\text{ fs}$) | `unitau` (ADP+POP+IMP) | Improvement |
+| :--- | :---: | :---: | :---: |
+| **$\langle\tau\rangle(300\,\text{K})$ MAPE (%)** | 73.3% | **46.6%** | **$-36.4\%$** |
+| **$\log_{10}\langle\tau\rangle(300\,\text{K})$ $R^2$** | $-1.194$ | **0.740** | Captures 5-230 fs span |
+| **$S(T)$ MAE ($\mu\text{V/K}$) / $R^2$** | 39.4 / 0.9843 | **27.9 / 0.9924** | **$-29.4\%$ MAE** |
+| **$\log_{10}\sigma(T)$ RMSE** | 0.484 | **0.395** | Physical $T^{-\alpha}$ decay |
+| **$ZT(T)$ MAE (300-900 K)** | 0.412 | **0.191** | **$-53.7\%$** |
+| **$ZT(T)$ RMSE / $R^2$** | 0.685 / $-4.921$ | **0.238 / 0.282** | **$-65.2\%$ RMSE** |
+
+Full benchmark tables, 300-DPI figures, sensitivity analysis ($\pm 10\%$ in $E_d$ and $\Theta_D$), and provenance logs are available in `paper_results/` and `benchmarks/PROVENANCE.md`.
 
 ---
 
 ## Quick Start
 
-### CLI Usage
 ```bash
-unitau info
-unitau parse path/to/vasprun.xml.gz
-unitau run path/to/vasprun.xml.gz --ed 3.2 --ceff 78.4 --eps0 380 --eps-inf 26.2 --wlo-thz 3.2 --conc -1.69e19 --temps 325,525,725 --kappa-l 1.5 --band-gap 0.31
-unitau scatter --temp 300 --eps0 380 --eps-inf 26.2 --wlo-thz 3.2 --conc 1e18
-```
+# Run a transport calculation from a YAML configuration file
+unitau run config.yaml
 
-### Reproducing the 8-Material Manuscript Validation
-```bash
-pytest
+# Reproduce the 8-material paper benchmark and figures
 python benchmarks/run_paper_benchmark.py
 ```
-Outputs manuscript-ready tables (`paper_results/tables/`), 300-DPI figures (`paper_results/figures/`), provenance records (`benchmarks/PROVENANCE.md`), and the structured statistical validation report (`paper_results/PAPER_VALIDATION_REPORT.md`).
 
 ---
 
 ## Citation
 
-If you use `unitau` in published work, please cite the software metadata in [`CITATION.cff`](CITATION.cff):
+If you use **`unitau`** in your research, please cite the software release:
 
 ```bibtex
-@software{makhlouf_unitau_2026,
+@software{makhlouf_2026_unitau,
   author       = {Makhlouf, Sabir},
-  title        = {unitau: Unified Energy-Dependent Relaxation Time Engine for Thermoelectric Transport},
-  year         = {2026},
-  version      = {0.1.0},
-  license      = {MIT}
+  title        = {{unitau: Unified Energy-Dependent Relaxation Time Engine for Thermoelectric Transport}},
+  month        = nov,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.24605257},
+  url          = {https://doi.org/10.5281/zenodo.24605257}
 }
 ```
+
+*Concept DOI (always resolves to the latest version):* [`10.5281/zenodo.24605256`](https://doi.org/10.5281/zenodo.24605256)
+
+---
+
+## Author & License
+
+* **Author:** Dr. Sabir Makhlouf — LMSSEF Laboratory, Department of Material Sciences, University of Larbi Ben M'hidi, Oum El Bouaghi, 04000, Algeria.
+* **Contact:** `sabir.makhlouf@gmail.com`
+* **License:** MIT License (Copyright 2026 Dr. Sabir Makhlouf). See [LICENSE](LICENSE) for details.
