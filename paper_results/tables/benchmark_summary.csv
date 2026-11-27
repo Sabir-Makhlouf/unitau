@@ -1,0 +1,9 @@
+Material,Regime,ThetaD_K,nuLO_THz,tau_exp_300K_fs,tau_unitau_300K_fs,T_eval_K,S_exp_uVK,S_crta_uVK,S_unitau_uVK,ZT_exp,ZT_crta,ZT_unitau,MAE_ZT_or_S_red_pct
+n-Si,Non-polar covalent,632.5,0.0 (Non-polar),229.72,278.00 +/- 56.54,900,-264.0,-221.3,-206.1,0.167,0.311,0.433 +/- 0.054,-153.5%
+n-3C-SiC,Weakly polar covalent,1173.1,23.2,122.57,328.13 +/- 87.32,300,-735.0,-755.3,-725.5,--,--,--,+67.1%
+p-NbFeSb,Polar half-Heusler,399.1,7.4,16.04,22.07 +/- 1.60,900,291.9,254.4,261.5,0.707,1.107,0.883 +/- 0.019,+47.1%
+n-PbTe,Polar narrow-gap chalcogenide (SOC),191.0,3.2,75.09,27.38 +/- 1.02,825,-192.6,-190.8,-206.9,0.957,0.557,0.783 +/- 0.005,+50.1%
+n-Bi2Te3,Polar layered chalcogenide,133.9,3.4,52.40,45.79 +/- 1.39,433,-173.4,-119.6,-125.8,0.792,0.211,0.410 +/- 0.007,+30.7%
+p-SnSe,Anisotropic layered chalcogenide,182.4,3.2,17.79,7.53 +/- 1.00,550,568.2,671.4,604.8,0.168,0.265,0.057 +/- 0.009,-91.9%
+n-SnO2,Polar rutile wide-gap oxide,544.8,10.4,19.04,17.97 +/- 1.99,300,-97.6,-114.6,-99.6,--,--,--,+23.4%
+p-BiCuSeO,Polar layered oxyselenide,249.7,3.4,4.95,5.28 +/- 0.29,775,268.2,224.4,235.3,0.762,2.801,1.094 +/- 0.027,+75.1%
